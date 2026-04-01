@@ -1,9 +1,9 @@
-import { useState } from 'react';
+ import { useState } from 'react';
 import CurrentWeather from './components/CurrentWeather';
 import TrendChart from './components/TrendChart';
 import Insights from './components/Insights';
 
-const API_KEY = '7d19f8aae4047e8587e0230ef90f47b7';
+const API_KEY = import.meta.env.VITE_API_KEY || '7d19f8aae4047e8587e0230ef90f47b7';
 
 function App() {
   const [city, setCity] = useState('London');

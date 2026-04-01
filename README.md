@@ -25,16 +25,7 @@ Enter city → Current weather → Full-width trend graph → Insights below
 - OpenWeatherMap API
 - Tailwind-inspired CSS (pure CSS modules)
 
-## 🔧 API Key
-Uses free OpenWeatherMap API key (built-in). Get your own:
-```
-https://openweathermap.org/api
-```
-Replace `API_KEY` in `src/App.jsx`
 
-## 🚀 Deploy
-```
-npm i -g vercel
 vercel --prod
 ```
 
