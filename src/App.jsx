@@ -1,0 +1,94 @@
+import { useState } from 'react';
+import CurrentWeather from './components/CurrentWeather';
+import TrendChart from './components/TrendChart';
+import Insights from './components/Insights';
+
+const API_KEY = '7d19f8aae4047e8587e0230ef90f47b7';
+
+function App() {
+  const [city, setCity] = useState('London');
+  const [forecastData, setForecastData] = useState(null);
+  const [dailyData, setDailyData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const fetchWeather = async (cityName) => {
+    setLoading(true);
+    setError('');
+    try {
+      // Encode city name properly
+      const encodedCity = encodeURIComponent(cityName.trim());
+      const response = await fetch(
+        `https://api.openweathermap.org/data/2.5/forecast?q=${encodedCity}&appid=${API_KEY}&units=metric`
+      );
+      const data = await response.json();
+      if (!response.ok || data.cod !== '200') {
+        throw new Error(data.message || 'City not found or API error. Try "London" or "New York"');
+      }
+      setForecastData(data);
+
+      // Process daily averages (next 5 days)
+      const dailyTemps = {};
+      data.list.forEach(item => {
+        const date = item.dt_txt.split(' ')[0];
+        if (!dailyTemps[date]) dailyTemps[date] = [];
+        dailyTemps[date].push(item.main.temp);
+      });
+
+      const sortedDates = Object.keys(dailyTemps).sort();
+      const daily = sortedDates
+        .slice(0, 5)
+        .map(date => ({
+          date: new Date(date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+          temp: parseFloat((dailyTemps[date].reduce((a, b) => a + b, 0) / dailyTemps[date].length).toFixed(1))
+        }));
+      setDailyData(daily);
+    } catch (err) {
+      console.error('API Error:', err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    fetchWeather(city);
+  };
+
+  return (
+    <div className="weather-app">
+      <h1>🌤️ WeatherTrendPlanner</h1>
+      
+      <form onSubmit={handleSubmit} className="search-form">
+        <input
+          type="text"
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
+          placeholder="Enter city name (e.g. London)"
+          className="search-input"
+        />
+        <button type="submit" className="search-btn" disabled={loading}>
+          {loading ? 'Searching...' : 'Search'}
+        </button>
+      </form>
+
+      {error && <div className="error" style={{color: 'red'}}>{error}</div>}
+
+      {loading ? (
+        <div className="loading">Loading weather data...</div>
+      ) : forecastData ? (
+        <>
+          <CurrentWeather forecastData={forecastData} />
+          <div className="content-grid">
+            <TrendChart dailyData={dailyData} />
+            <Insights dailyData={dailyData} forecastData={forecastData} />
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+export default App;
+
