@@ -16,7 +16,6 @@ function App() {
     setLoading(true);
     setError('');
     try {
-      // Encode city name properly
       const encodedCity = encodeURIComponent(cityName.trim());
       const response = await fetch(
         `https://api.openweathermap.org/data/2.5/forecast?q=${encodedCity}&appid=${API_KEY}&units=metric`
@@ -27,7 +26,7 @@ function App() {
       }
       setForecastData(data);
 
-      // Process daily averages (next 5 days)
+      // Process daily averages (next 7 days)
       const dailyTemps = {};
       data.list.forEach(item => {
         const date = item.dt_txt.split(' ')[0];
@@ -37,7 +36,7 @@ function App() {
 
       const sortedDates = Object.keys(dailyTemps).sort();
       const daily = sortedDates
-        .slice(0, 5)
+        .slice(0, 7)
         .map(date => ({
           date: new Date(date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
           temp: parseFloat((dailyTemps[date].reduce((a, b) => a + b, 0) / dailyTemps[date].length).toFixed(1))
@@ -61,11 +60,13 @@ function App() {
       <h1>🌤️ WeatherTrendPlanner</h1>
       
       <form onSubmit={handleSubmit} className="search-form">
+        <label htmlFor="city-input" style={{marginRight: '0.5rem', fontWeight: 'bold', color: '#333333'}}>Enter city:</label>
         <input
+          id="city-input"
           type="text"
           value={city}
           onChange={(e) => setCity(e.target.value)}
-          placeholder="Enter city name (e.g. London)"
+          placeholder="e.g. London"
           className="search-input"
         />
         <button type="submit" className="search-btn" disabled={loading}>
@@ -91,4 +92,3 @@ function App() {
 }
 
 export default App;
-

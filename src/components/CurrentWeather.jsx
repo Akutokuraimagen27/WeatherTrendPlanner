@@ -13,13 +13,16 @@ const CurrentWeather = ({ forecastData }) => {
 
   return (
     <div className="current-weather">
-      <h2>{city}</h2>
-      <p className="temp-large">{temp}°C</p>
-      <p className="condition">{condition} - {description}</p>
-      <p>Feels like: {Math.round(current.main.feels_like)}°C</p>
-      <p>Humidity: {current.main.humidity}%</p>
+      <div className="card-title">{city}</div>
+      <div className="card-content">
+        <p className="temp-large">{temp}°C</p>
+        <p>{condition} - {description}</p>
+        <p>Feels like: {Math.round(current.main.feels_like)}°C</p>
+        <p>Humidity: {current.main.humidity}%</p>
+      </div>
     </div>
   );
 };
 
 export default CurrentWeather;
+
