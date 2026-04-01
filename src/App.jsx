@@ -1,11 +1,23 @@
- import { useState } from 'react';
+import { useState } from 'react';
 import CurrentWeather from './components/CurrentWeather';
 import TrendChart from './components/TrendChart';
 import Insights from './components/Insights';
 
-const API_KEY = import.meta.env.VITE_API_KEY || '7d19f8aae4047e8587e0230ef90f47b7';
-
 function App() {
+  const API_KEY = import.meta.env.VITE_API_KEY;
+  if (!API_KEY) {
+    return (
+      <div className="weather-app" style={{padding: '2rem', textAlign: 'center'}}>
+        <h1>🌤️ WeatherTrendPlanner</h1>
+        <div className="error" style={{color: 'red', fontSize: '1.2rem'}}>
+          ⚠️ Missing API Key! Add VITE_API_KEY to your .env file or Vercel environment variables.
+          <br />
+          Get free key: <a href="https://openweathermap.org/api" target="_blank" rel="noopener noreferrer">openweathermap.org/api</a>
+        </div>
+      </div>
+    );
+  }
+
   const [city, setCity] = useState('London');
   const [forecastData, setForecastData] = useState(null);
   const [dailyData, setDailyData] = useState([]);
@@ -22,7 +34,7 @@ function App() {
       );
       const data = await response.json();
       if (!response.ok || data.cod !== '200') {
-        throw new Error(data.message || 'City not found or API error. Try "London" or "New York"');
+        throw new Error(data.message || 'City not found or API error. Try \"London\" or \"New York\"');
       }
       setForecastData(data);
 
@@ -92,3 +104,4 @@ function App() {
 }
 
 export default App;
+
